@@ -35,12 +35,7 @@ public class LoginView extends Div {
     private static final String PRIMARY = "#2563EB";
 
     public LoginView(AuthUseCase authUseCase, IUserRepository userRepository) {
-        if (AuthSession.currentUser(userRepository).isPresent()) {
-            // Pengguna yang sudah login tetap bisa membuka /login: tampilkan info singkat
-            // (bukan redirect) agar path ini valid untuk audit terautentikasi.
-            buildAlreadyLoggedIn();
-            return;
-        }
+        boolean loggedIn = AuthSession.currentUser(userRepository).isPresent();
 
         setSizeFull();
         // Landmark utama (Axe: landmark-one-main / region)
@@ -53,6 +48,13 @@ public class LoginView extends Div {
                 .set("background", "#F3F4F6")
                 .set("box-sizing", "border-box")
                 .set("padding", "1rem");
+
+        if (loggedIn) {
+            // Pengguna yang sudah login tetap bisa membuka /login: tampilkan info singkat
+            // (bukan redirect) agar path ini valid untuk audit terautentikasi.
+            buildAlreadyLoggedIn();
+            return;
+        }
 
         // ---------- Judul ----------
         H1 title = new H1("Masuk");
@@ -184,29 +186,10 @@ public class LoginView extends Div {
         add(card);
     }
 
-    /** Tampilan singkat untuk pengguna yang sudah login dan membuka /login. */
+    /** Isi halaman untuk pengguna yang sudah login dan membuka /login. */
     private void buildAlreadyLoggedIn() {
-        setSizeFull();
-        getElement().setAttribute("role", "main");
-        getStyle()
-                .set("display", "flex")
-                .set("flex-direction", "column")
-                .set("align-items", "center")
-                .set("justify-content", "center")
-                .set("background", "#F3F4F6")
-                .set("box-sizing", "border-box")
-                .set("padding", "1rem");
-
-        H1 title = new H1("Anda sudah masuk");
-        title.getStyle().set("margin", "0");
-
-        Paragraph info = new Paragraph("Sesi login Anda masih aktif.");
-        info.getStyle().set("color", "#4B5563");
-
-        Anchor home = new Anchor("/", "Buka Cashflow");
-        home.getStyle().set("color", PRIMARY).set("font-weight", "600");
-
-        add(title, info, home);
+        add(new H1("Anda sudah masuk"), new Paragraph("Sesi login Anda masih aktif."),
+                new Anchor("/", "Buka Cashflow"));
     }
 
     private static void styleInput(Input input) {
